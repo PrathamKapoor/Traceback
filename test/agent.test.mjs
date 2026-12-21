@@ -26,3 +26,18 @@ test('abstain on guessing, contradictory accounts, arithmetic slips and unexplai
     [a,answer(p.g,'optimal'),'optimal'],[a,{...b,guess:true},'early']
   ]) assert.equal(assess(g,first,planProbe(g,first),second,reason).rule,'other')
 })
+
+import {experiment} from '../src/explore.mjs'
+test('interactive editor finds alternate edges and handles uninformative examples',()=>{
+  assert.equal(experiment('BC',2).probe.id,'AT')
+  assert.equal(experiment('BC',3).probe.id,'CT')
+  let abstentions=0
+  for(const [u,v] of g.edges) for(let w=1;w<=12;w++){
+    const {probe,rows}=experiment(u+v,w)
+    if(!probe){abstentions++;continue}
+    assert.equal(rows[2].before.cost,rows[2].after.cost)
+    assert.equal(rows[2].before.path,rows[2].after.path)
+    assert.equal(new Set(rows.map(row=>row.after.cost)).size,3)
+  }
+  assert.ok(abstentions>0)
+})

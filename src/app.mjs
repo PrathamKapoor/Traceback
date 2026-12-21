@@ -1,9 +1,11 @@
+import {explore} from './explore.mjs'
 import {solve,enumerate,edit,labGraph,startGraph,routing} from './graph.mjs'
 import {rules,labels,assess,planProbe} from './agent.mjs'
 import {formats,counts,allocate,finalise,DAY} from './policy.mjs'
 import {arrowPath,scene,options} from './scene.mjs'
 
 const $=s=>document.querySelector(s)
+let simEdge='BC', simWeight=7, after=false
 const key='traceback.study.v1'
 const fresh=()=>({version:1,pilot:false,rounds:[{step:'start',lab:[],started:Date.now()}]})
 let db=fresh(), stored=true, view='practice', selected='', weight=3, frame=0, confirmReset=false
@@ -139,9 +141,9 @@ function lesson(){
 
 function lab(){
   const r=row(), rule=r.finding.rule==='early'?'early':'hops'
-  const g=edit(labGraph,'ST',weight), last=r.lab.at(-1), current=last?.w===weight?last:null
+  const g=edit(labGraph,'ST',weight), current=r.lab.findLast(a=>a.w===weight)
   const prompt=rule==='early'?'The pupil stops when it first reaches T.':'The pupil always takes the fewest edges.'
-  const example=current?.success
+  const example=r.lab.some(m=>m.success) && current?.success
   const feedback=!current?'':message(`Pupil ${current.model} · Minimum ${current.best}. ${current.model===current.best?'They agree here. Try a different cost.':example?'Your predictions match. The two-edge route wins at 2 + 2.':'The routes diverge. Try another cost and predict both totals.'}`,example?'':'warn')
   return title('Teach the pupil','Can you break the rule?',prompt+' Change S → T so the pupil loses. Predict both costs before checking.')+
   pair(board(g,'Your experiment',example?'SAT':'','ST',false,'Only the direct edge can change. All costs are positive.'),
@@ -149,7 +151,7 @@ function lab(){
       `<div class="weights">${[1,2,3,4,5,6,7].map(w=>`<button data-w="${w}" aria-pressed="${weight===w}">${w}</button>`).join('')}</div>`+
       (example?feedback+action('transfer','Try a new network'):
       `<form id="predict">${number('pupil','Pupil’s answer')}${number('best','Actual minimum')}${feedback}${submit('Test my predictions')}</form>`+
-      (r.lab.length>=2?action('pass','Move on without solving','plain'):''))))
+      (r.lab.some(m=>m.success)?action('transfer','Continue to new network','plain'):r.lab.length>=2?action('pass','Move on without solving','plain'):''))))
 }
 function predict(form){
   const r=row(), values=new FormData(form), g=edit(labGraph,'ST',weight)
@@ -187,6 +189,8 @@ function dispatch(id) {
     r.step='finding'
   }else if(id.startsWith('explain-')) r.explanation=id.slice(8)
   else switch(id){
+    case 'explore': view='explore';after=false;break
+    case 'toggle': after=!after;refresh(false);return
     case 'teach': r.assignment=allocate(db.rounds,db.pilot);r.step='lesson';frame=0;break
     case 'withdraw': withdraw(r);frame=0;break
     case 'next': frame++;break
@@ -228,7 +232,7 @@ function evidence(r,i){
     keyline('Original',entry(r.first))+keyline('Edited',entry(r.second))+(r.probe?keyline('Candidate edits',r.probe.checked+' checked · '+r.probe.eligible+' eligible'):''),
     f?keyline('Interpretation',labels[f.rule])+`<p>${f.why}</p>`+(f.belief?
       `<details><summary>Inspect model weights</summary><p>These weights use assumed noise rates. They are not measured probabilities of a misconception.</p>${rules.map((k,j)=>keyline(labels[k],(f.belief[j]*100).toFixed(1)+'%')).join('')}</details>`:'')+
-       (i===index()&&f.rule!=='other'&&!r.lab.length&&r.step!=='lab'?action('withdraw','Withdraw interpretation','plain'):''):'Waiting for your reasoning.',
+       (i===index()&&f.rule!=='other'&&['lesson','finding'].includes(r.step)?action('withdraw','Withdraw interpretation','plain'):''):'Waiting for your reasoning.',
     (a?keyline('Suggested',formats[a.suggestion])+keyline('Shown',formats[a.shown]+(a.pilot?' · Randomised':'')):'')+
     (r.lab.length?r.lab.map(m=>keyline('Direct cost '+m.w,'Predicted '+m.pupil+' / '+m.truth+' · '+(m.success?'Valid':'Try again'))).join(''):'No experiments yet.'),
     attempt(r.transfer),
@@ -243,7 +247,7 @@ function journal(){
      `<p>Only an answered next-day check counts. Each format starts with a Beta(1, 1) prior.</p>`+
      Object.entries(arms).map(([name,[a,b]])=>keyline(formats[name],`Beta(${a}, ${b})`)).join('')+
      `<p>Thompson sampling draws once per format and suggests the higher draw. In pilot mode, a separate coin flip assigns the lesson.</p>`+
-     keyline('Answered',db.rounds.filter(x=>x.review?.status==='answered').length)+keyline('Skipped',db.rounds.filter(x=>x.review?.status==='skipped').length)+keyline('Pending',db.rounds.filter(x=>x.due&&!x.review).length)+action('download','Export JSON')+action('practice','Return to practice','plain'))}</div>`
+     keyline('Answered',db.rounds.filter(x=>x.review?.status==='answered').length)+keyline('Skipped',db.rounds.filter(x=>x.review?.status==='skipped').length)+keyline('Pending',db.rounds.filter(x=>x.due&&!x.review).length)+(row().finding?action('explore','Test the agent','choice'):'')+action('download','Export JSON')+action('practice','Return to practice','plain'))}</div>`
 }
 function settings(){
   return title('On this device','Study settings','Traceback runs locally. No account, remote model or analytics service is required.')+
@@ -266,7 +270,7 @@ function refresh(resetScroll=true){
   save()
   const r=row()
   const pages={start:question,probe:question,reason:rationale,finding,lesson,lab,transfer:question,result,review:question,done:result}
-  const views={practice:()=>progress()+pages[r.step](),journal,map:mapView,settings}
+  const views={explore:()=>explore(simEdge,simWeight,after),practice:()=>progress()+pages[r.step](),journal,map:mapView,settings}
   $('#main').innerHTML=views[view]()
   document.querySelectorAll('[data-view]').forEach(btn=>btn.setAttribute('aria-current',btn.dataset.view===view?'page':'false'))
   $('#save').textContent=stored?'Progress saved locally':'Storage unavailable · This session only'
@@ -276,6 +280,15 @@ document.addEventListener('submit',e=>{
   e.preventDefault()
   if(e.target.id==='attempt') acceptAttempt(e.target)
   if(e.target.id==='predict') predict(e.target)
+})
+document.addEventListener('change',e=>{
+  if(view==='explore' && ['edge','weight'].includes(e.target.id)){
+    simEdge=$('#edge').value
+    simWeight=Number($('#weight').value)
+    after=false
+    refresh(false)
+    $('#'+e.target.id).focus({preventScroll:true})
+  }
 })
 document.addEventListener('click',e=>{
   const button=e.target.closest('button,[data-v],.brand')

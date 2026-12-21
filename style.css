@@ -98,3 +98,5 @@ summary{font-size:15px;color:var(--mint)}details{margin:12px 0}
  .option{font-size:15px;gap:9px}.skillgrid button{display:grid;grid-template-columns:auto 1fr;gap:8px 15px;padding:16px}.skillgrid .tag{grid-column:2;margin-left:0;justify-self:start}
  .foot{font-size:9px}.weights{gap:4px}.weights button{padding:8px 4px}
 }
+.controls{display:flex;gap:20px;flex-wrap:wrap}
+.controls select{margin-left:6px;padding:8px;background:#22322a;color:var(--mint);border:1px solid #52695b;border-radius:6px;font:14px var(--mono)}
