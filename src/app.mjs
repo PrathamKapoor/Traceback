@@ -76,7 +76,7 @@ function finding(){
     pair(board(r.probe.g,'Second attempt',r.second.path,'BC',false,summary(r.probe.g,r.second)),
       panel('Agent assessment',labels[d.rule],
         keyline('First route',arrowPath(r.first.path)+' · '+r.first.cost)+keyline('After the edit',arrowPath(r.second.path)+' · '+r.second.cost)+
-        `<p>${reasons[r.reason]}</p>
+        `<p>${reasons[r.reason]??"Interpretation withdrawn."}</p>
         <details><summary>Why did the agent change B → C?</summary><p>It tested ${r.probe.checked} edits. ${r.probe.eligible} preserved the unique optimum, avoided distance ties and separated all three predictions. Expected information gain was ${r.probe.score.toFixed(2)} bits under the assumed model.</p></details>
         ${action('teach','Start mini-lesson')}${d.rule!=='other'?action('withdraw','That wasn’t my reasoning','plain'):''}`))
 }
@@ -112,4 +112,95 @@ function choose(path){
   })
   $('#error').textContent=''
   $('#boardfoot').textContent=path===g.source?'Tap a connected node to continue.':arrowPath(path)+(path.endsWith(g.target)?'  ·  Selected':'  ·  Continue to '+g.target)
+}
+function lesson(){
+  const r=row(), g=r.probe.g, kind=r.finding.rule
+  const hops=kind==='hops', explain=r.assignment.shown==='explain'
+  const over=formats[r.assignment.shown]+'  /  '+(hops?'Path cost':'Dijkstra')
+  if(explain && !r.explanation) {
+    return title(over,'Explain the next step',hops?'Which fact lets you compare these two routes?':'The first route to T costs 10. What should the search do next?')+
+     pair(board(g,'Compare the costs',r.second.path,'BC'),panel('Your reasoning','Choose a rule',
+       action('explain-a',hops?'Count the arrows on each path.':'Stop as soon as T has a cost.','choice')+
+       action('explain-b',hops?'Sum the weights along each path.':'Keep going until T has the smallest unsettled cost and is removed.','choice')+
+       action('explain-c','I’d like to see how it works.','choice')))
+  }
+  const updates=solve(g).trace.filter(e=>e.node==='T' && e.kind==='relax')
+  const moves=hops?[solve(g,'hops'),solve(g)]:updates
+  const note=hops?['Two edges give the smallest hop count. They cost 6 + 3.','The extra edge pays off. The cost falls from 9 to 8.']:
+    ['C offers the first route to T. A and D still have lower tentative costs than T.','A improves the cost of T. D is still waiting with a cost of 7.','D improves T again. T now has the smallest unsettled cost. Remove it to settle the distance.']
+  const m=moves[frame]
+  const prompt=hops?'Count the cost of every edge. A route with more edges can be cheaper.':'With positive weights, Dijkstra can finish when it removes T as the minimum unsettled node.'
+  const msg=r.explanation?message(r.explanation==='b'?'That rule works here. Test it in the replay.':'Watch how the candidate routes change.'):'' 
+  return title(over,hops?'Fewer edges can cost more':'When is the cost final?',prompt)+
+    pair(board(g,'Route replay',m.path,'',false,summary(g,m)),panel('Step '+(frame+1)+' of '+moves.length,hops?'Compare both paths':'Best offer to T',
+      `<div class="frames">${moves.map((a,i)=>`<button class="${frame===i?'active':''}" data-frame="${i}">${a.cost}</button>`).join('<span>→</span>')}</div>${msg}<p>${note[frame]}</p>`+
+      (frame===moves.length-1?action('lab','Teach the pupil'):action('next','Next route'))))
+}
+
+function lab(){
+  const r=row(), rule=r.finding.rule==='early'?'early':'hops'
+  const g=edit(labGraph,'ST',weight), last=r.lab.at(-1), current=last?.w===weight?last:null
+  const prompt=rule==='early'?'The pupil stops when it first reaches T.':'The pupil always takes the fewest edges.'
+  const example=current?.success
+  const feedback=!current?'':message(`Pupil ${current.model} · Minimum ${current.best}. ${current.model===current.best?'They agree here. Try a different cost.':example?'Your predictions match. The two-edge route wins at 2 + 2.':'The routes diverge. Try another cost and predict both totals.'}`,example?'':'warn')
+  return title('Teach the pupil','Can you break the rule?',prompt+' Change S → T so the pupil loses. Predict both costs before checking.')+
+  pair(board(g,'Your experiment',example?'SAT':'','ST',false,'Only the direct edge can change. All costs are positive.'),
+    panel('Counterexample lab','Change the direct cost',
+      `<div class="weights">${[1,2,3,4,5,6,7].map(w=>`<button data-w="${w}" aria-pressed="${weight===w}">${w}</button>`).join('')}</div>`+
+      (example?feedback+action('transfer','Try a new network'):
+      `<form id="predict">${number('pupil','Pupil’s answer')}${number('best','Actual minimum')}${feedback}${submit('Test my predictions')}</form>`+
+      (r.lab.length>=2?action('pass','Move on without solving','plain'):''))))
+}
+function predict(form){
+  const r=row(), values=new FormData(form), g=edit(labGraph,'ST',weight)
+  const pupil=Number(values.get('pupil')), truth=Number(values.get('best'))
+  const model=solve(g,r.finding.rule==='early'?'early':'hops').cost, best=solve(g).cost
+  const success=model!==best && pupil===model && truth===best && !r.lab.some(m=>m.w===weight)
+  r.lab.push({at:Date.now(),w:weight,pupil,truth,model,best,success})
+  refresh()
+}
+function result(){
+  const r=row(), finished=r.step==='done', skipped=r.review?.status==='skipped'
+  const delayed=finished && !skipped
+  const g=routing(delayed?1:0,index()), a=delayed?r.review:r.transfer, best=solve(g)
+  const comment=skipped?'The delayed check was skipped. No lesson credit changed.':a.correct?'Your route and total both match the minimum.':
+   a.path===best.path?'You picked the best route. Check the addition below.':'Compare your path with the highlighted route.'
+  const shown=r.assignment.shown
+  return title(delayed?'Next-day result':'Independent result',skipped?'Review skipped':a.correct?'You found the minimum':'Trace the lower cost',comment)+
+    pair(board(g,'Minimum route',best.path,'',false,summary(g,best)),
+      panel('First attempt',a.correct?'Correct':'Needs review',
+       keyline('You chose',arrowPath(a.path)+' · '+a.cost)+keyline('Minimum',best.cost)+
+       (finished?message(skipped?'Your immediate result stays on record.':formats[shown]+' received one '+(a.correct?'success':'miss')+'. See the update in Evidence.')+action('new','Practise again'):
+       message('Your next network unlocks 24 hours after this attempt. Return on '+stamp(r.due)+' using the same browser.')+
+       (due()?action('review','Start delayed check'):action('map','See skill map')))+action('journal','View evidence','plain')))
+}
+
+function withdraw(r){
+  r.finding={rule:'other',why:'You challenged the interpretation. We’ll use a general walkthrough.',withdrawn:true}
+  delete r.reason
+}
+function dispatch(id) {
+  const r=row()
+  if(id.startsWith('reason-')){
+    r.reason=id.slice(7)
+    r.finding=assess(startGraph,r.first,r.probe,r.second,r.reason)
+    r.step='finding'
+  }else if(id.startsWith('explain-')) r.explanation=id.slice(8)
+  else switch(id){
+    case 'teach': r.assignment=allocate(db.rounds,db.pilot);r.step='lesson';frame=0;break
+    case 'withdraw': withdraw(r);break
+    case 'next': frame++;break
+    case 'lab': r.step='lab';weight=3;break
+    case 'pass': r.passed=true;r.step='transfer';break
+    case 'transfer': r.step='transfer';break
+    case 'review': if(due()&&!r.review) r.step='review';break
+    case 'skip': if(finalise(r,null,Date.now())) r.step='done';break
+    case 'new': db.rounds.push(fresh().rounds[0]);break
+    case 'pilot': db.pilot=!db.pilot;break
+    case 'reset': confirmReset=!confirmReset;break
+    case 'erase': if(confirmReset){db=fresh();confirmReset=false;view='practice'}break
+    case 'download': download();return
+    case 'journal': case 'map': case 'practice': view=id;break
+  }
+  refresh()
 }
