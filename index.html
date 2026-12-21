@@ -3,24 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101614">
+<meta name="theme-color" content="#faf6ed">
 <meta name="description" content="Traceback is an offline tutor for shortest paths. Test a rule, teach a virtual pupil and try a fresh routing problem.">
-<title>Traceback · Path lab</title>
+<title>Traceback · Shortest paths</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ba3c17' d='M1 10 20 0l19 10-19 10zM1 15l19 10 19-10v7L20 32 1 22zM10 31l10 5 10-5-10 9z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a href="#main" class="skip">Skip to content</a>
 <header>
   <div class="wrap bar">
-    <a href="#practice" aria-label="Traceback practice" class="brand">
-      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M8 27V9H28L8 27H28" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="8" cy="9" r="5" fill="currentColor"/><circle cx="28" cy="27" r="5" fill="currentColor"/></svg>
+    <a href="#home" aria-label="Traceback home" class="brand">
+      <svg width="38" height="38" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+        <path d="M1 11 20 1l19 10-7 3.7L20 8.4 8 14.7ZM1 16l7 3.7V28l10 5.4V20.7l-6.5-3.5 8.5-4.5 8.5 4.5-6.5 3.5v16.9l-2 1.1L1 28.6Zm24.5 7.3L39 16v12.6l-13.5 7.1V28l6.5-3.5v-1.6l-6.5 3.6Z"/>
+      </svg>
       Traceback
     </a>
-    <nav aria-label="Main"><button data-view="practice">Practice</button><button data-view="map">Skill map</button><button data-view="journal">Evidence</button></nav>
-    <button id="profile" data-view="settings"><b></b> On this device</button>
+    <nav aria-label="Main"><button data-view="home">Overview</button><button data-view="practice">Practice</button><button data-view="map">Skill map</button><button data-view="journal">Evidence</button></nav>
+    <div class="tools"><div class="appearance"><button id="theme" type="button" aria-controls="palette" aria-expanded="false" aria-label="Appearance" title="Appearance"><span></span></button>
+    <div id="palette" hidden></div></div><button id="profile" data-view="settings" aria-label="Study settings" title="Study settings"></button></div>
   </div>
 </header>
 <main class="wrap" id="main" tabindex="-1"></main>
-<div class="wrap foot"><span>TRACEBACK &nbsp; / &nbsp; GATE CS</span><span id="save"></span></div>
+<footer class="wrap foot"><span>GATE CS &nbsp; / &nbsp; GRAPH THEORY</span><span id="save"></span></footer>
+<dialog id="guide" aria-labelledby="guide-head">
+  <button data-close aria-label="Close guide"></button>
+  <div class="eyebrow">Session guide</div>
+  <h2 id="guide-head">How it works</h2>
+  <ol>
+    <li><b>Choose a route.</b> Follow the arrows from S to T. Add the edge costs and enter your total. You can mark a guess.</li>
+    <li><b>Explain your choice.</b> The tutor changes one cost and asks again. Check its interpretation and correct it if needed.</li>
+    <li><b>Teach the pupil.</b> Try to break a shortcut, then solve a new network independently.</li>
+    <li><b>Return after 24 hours.</b> Use this browser on this device. Only the first delayed answer updates the lesson policy.</li>
+  </ol>
+  <button class="primary" data-view="practice">Go to practice <span>→</span></button>
+</dialog>
 <noscript>Enable JavaScript to use the offline tutor.</noscript>
 <script type="module" src="src/app.mjs"></script>
 </body>

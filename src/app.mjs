@@ -1,3 +1,5 @@
+import {finishes,paletteMenu} from './appearance.mjs'
+import {welcome,icon} from './atlas.mjs'
 import {explore} from './explore.mjs'
 import {solve,enumerate,edit,labGraph,startGraph,routing} from './graph.mjs'
 import {rules,labels,assess,planProbe} from './agent.mjs'
@@ -8,24 +10,53 @@ const $=s=>document.querySelector(s)
 let simEdge='BC', simWeight=7, after=false
 const key='traceback.study.v1'
 const fresh=()=>({version:1,pilot:false,rounds:[{step:'start',lab:[],started:Date.now()}]})
-let db=fresh(), stored=true, view='practice', selected='', weight=3, frame=0, confirmReset=false
+let db=fresh(), stored=true, view='home', selected='', weight=3, frame=0, confirmReset=false
 try{
   const raw=localStorage.getItem(key)
   if(raw && JSON.parse(raw)?.version===1) db=JSON.parse(raw)
 }catch{stored=false}
+if (db.rounds.at(-1).first) view='practice'
+let art='instrument', finish='clay'
+const palette=$('#palette')
+function theme(mode){
+  finish=mode
+  document.documentElement.dataset.theme=mode
+  palette.innerHTML=paletteMenu(mode,art)
+  palette.querySelector('.eyebrow:nth-child(3)').hidden=view!=='home'
+  palette.querySelector('.picks:last-child').hidden=view!=='home'
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
+}
+try{
+  const choice=localStorage.getItem('traceback.theme')
+  if(finishes.some(([id])=>id===choice))finish=choice
+  if(localStorage.getItem('traceback.art')==='atlas')art='atlas'
+}catch{}
+theme(finish)
+$('#profile').innerHTML=icon('settings')
+$('[data-close]').innerHTML=icon('close')
+function showPalette(show){
+  palette.hidden=!show
+  $('#theme').setAttribute('aria-expanded',String(show))
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.appearance'))showPalette(false)
+})
+document.addEventListener('focusin',e=>{
+  if(!e.target.closest('.appearance'))showPalette(false)
+})
 const row=()=>db.rounds.at(-1)
 const index=()=>db.rounds.length-1
 const due=()=>row().due && Date.now()>=row().due
 const graphFor=()=>['transfer','review'].includes(row().step)?routing(row().step==='transfer'?0:1,index()):row().probe?.g??startGraph
 const stamp=time=>new Date(time).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})
-const action=(id,text,kind='primary')=>`<button type="button" class="${kind}" data-act="${id}">${text}${kind==='primary'?'<span>→</span>':''}</button>`
+const action=(id,text,kind='primary')=>`<button type="button" class="${kind}" data-act="${id}">${text}${kind==='primary'?icon('arrow',19):''}</button>`
 const title=(over,head,sub)=>`<div class="title"><div class="eyebrow">${over}</div><h1>${head}</h1><p>${sub}</p></div>`
 const keyline=(name,value)=>`<div class="keyline"><span>${name}</span><strong>${value}</strong></div>`
 const tag=text=>`<span class="tag">${text}</span>`
 const panel=(over,head,body)=>`<section class="panel"><div class="eyebrow">${over}</div><h2>${head}</h2>${body}</section>`
 const pair=(left,right)=>`<div class="pair">${left}${right}</div>`
 const number=(name,text)=>`<label class="field">${text}<input type="number" name="${name}" min="0" max="999" required step="1" inputmode="numeric" placeholder="–" autocomplete="off"></label>`
-const submit=text=>`<button class="primary" type="submit">${text}<span>→</span></button>`
+const submit=text=>`<button class="primary" type="submit">${text}${icon('arrow',19)}</button>`
 const message=(str,kind='')=>`<p class="message ${kind}">${str}</p>`
 const explainSum=(g,path)=>[...path.slice(1)].map((v,i)=>g.edges.find(([a,b])=>a+b===path[i]+v)[2]).join(' + ')
 const summary=(g,a)=>`<strong>${arrowPath(a.path)}</strong> &nbsp; · &nbsp; ${explainSum(g,a.path)} = ${enumerate(g).find(r=>r.path===a.path).cost}`
@@ -40,23 +71,23 @@ function save(){
 }
 function board(g,name,path='',change='',interactive=false,foot=''){
   return `<section class="board">
-    <div class="boardtop"><span><i></i> ${name}</span>${tag(g.nodes.length+' nodes · '+g.edges.length+' edges')}</div>
+    <div class="boardtop"><span><i></i> ${name}</span>${tag(g.nodes.length+' nodes · '+g.edges.length+' edges')}<button class="enlarge" data-enlarge title="Expand graph" aria-label="Expand graph" aria-pressed="false">${icon('expand',17)}</button></div>
     <div id="drawing">${scene(g,path,change,interactive)}</div>
-    <div class="boardfoot" id="boardfoot">${foot || 'Follow the arrows. Each number is an edge cost.'}</div>
+    <div class="boardfoot" ><span id="boardfoot" aria-live="polite">${foot || 'Follow the arrows. Each number is an edge cost.'}</span>${interactive?`<button class="undo" data-undo disabled>${icon('back',15)} Undo</button>`:''}</div>
   </section>`
 }
 const steps=[['start'],['probe','reason','finding'],['lesson'],['lab'],['transfer'],['result','review','done']]
 function progress() {
   const i=steps.findIndex(group=>group.includes(row().step))
-  return `<div class="track"><div class="steps">${steps.map((_,j)=>`<b class="${j<i?'past':j===i?'current':''}"></b>`).join('')}</div>${String(i+1).padStart(2,'0')} / 06</div>`
+  return `<ol class="track" aria-label="Session progress">${['Route','Reasoning','Lesson','Teach','Transfer','Review'].map((label,j)=>`<li ${j===i?'aria-current="step"':''} class="${j<i?'past':j===i?'current':''}"><span>${j<i?icon('check',14):j+1}</span>${label}</li>`).join('')}</ol>`
 }
 function question(){
   const r=row(), g=graphFor(), changed=r.step==='probe', transfer=r.step==='transfer', review=r.step==='review'
   const route=transfer||review
   const header=route?title(review?'Next-day review':'Independent check','Route a packet',`Which path from ${g.source} to ${g.target} has the lowest total link cost? You have one unaided attempt.`):
     changed?title('Adaptive probe','One cost changed',`The cost from B to C fell from ${r.probe.old} to ${r.probe.w}. Which route would you take now?`):
-    title('Algorithms   /   Shortest paths','Find the cheapest route','Travel from S to T. Choose a path and add up its edge costs.')
-  const caption=changed?'B → C changed &nbsp; <s>7</s> &nbsp; <strong>3</strong>':route?'Link costs are additive. Follow the arrows.':'Choose a route or tap the nodes in order.'
+    title('Algorithms  /  Shortest paths','Find the cheapest route','Choose a path from S to T and add up its edge costs.')
+  const caption=changed?'B → C changed &nbsp; <s>7</s> &nbsp; <strong>3</strong>':route?'Link costs are additive. Follow the arrows.':'Tap the nodes in order or choose a route.'
   selected=g.source
   return header+pair(board(g,route?'Link-state network':changed?'Modified graph':'Directed graph',selected,changed?'BC':'',true,caption),
     panel(route?'No hints':'Your answer','Choose a path',`<form id="attempt">
@@ -112,6 +143,7 @@ function choose(path){
     btn.classList.toggle('selected',btn.dataset.route===path)
     btn.setAttribute('aria-pressed',String(btn.dataset.route===path))
   })
+  $('.undo').disabled=path.length<2
   $('#error').textContent=''
   $('#boardfoot').textContent=path===g.source?'Tap a connected node to continue.':arrowPath(path)+(path.endsWith(g.target)?'  ·  Selected':'  ·  Continue to '+g.target)
 }
@@ -135,7 +167,7 @@ function lesson(){
   const msg=r.explanation?message(r.explanation==='b'?'That rule works here. Test it in the replay.':'Watch how the candidate routes change.'):'' 
   return title(over,hops?'Fewer edges can cost more':'When is the cost final?',prompt)+
     pair(board(g,'Route replay',m.path,'',false,summary(g,m)),panel('Step '+(frame+1)+' of '+moves.length,hops?'Compare both paths':'Best offer to T',
-      `<div class="frames">${moves.map((a,i)=>`<button class="${frame===i?'active':''}" data-frame="${i}">${a.cost}</button>`).join('<span>→</span>')}</div>${msg}<p>${note[frame]}</p>`+
+      `<div class="frames">${moves.map((a,i)=>`<button class="${frame===i?'active':''}" data-frame="${i}">${a.cost}</button>`).join(icon('arrow',19))}</div>${msg}<p>${note[frame]}</p>`+
       (frame===moves.length-1?action('lab','Teach the pupil'):action('next','Next route'))))
 }
 
@@ -270,10 +302,14 @@ function refresh(resetScroll=true){
   save()
   const r=row()
   const pages={start:question,probe:question,reason:rationale,finding,lesson,lab,transfer:question,result,review:question,done:result}
-  const views={explore:()=>explore(simEdge,simWeight,after),practice:()=>progress()+pages[r.step](),journal,map:mapView,settings}
+  const views={home:()=>welcome(!!r.first,due()&&!r.review,art),explore:()=>explore(simEdge,simWeight,after),practice:()=>progress()+pages[r.step](),journal,map:mapView,settings}
+  document.body.dataset.view=view
+  document.body.classList.remove('wide')
   $('#main').innerHTML=views[view]()
-  document.querySelectorAll('[data-view]').forEach(btn=>btn.setAttribute('aria-current',btn.dataset.view===view?'page':'false'))
-  $('#save').textContent=stored?'Progress saved locally':'Storage unavailable · This session only'
+  $('#palette .eyebrow:nth-child(3)').hidden=view!=='home'
+  $('#palette .picks:last-child').hidden=view!=='home'
+  document.querySelectorAll('header [data-view]').forEach(btn=>btn.setAttribute('aria-current',btn.dataset.view===(view==='explore'?'journal':view)?'page':'false'))
+  $('#save').innerHTML=stored?icon('saved',14)+' Saved on this device':'Storage unavailable · This session only'
   if(resetScroll){$('#main').focus({preventScroll:true});window.scrollTo(0,0)}
 }
 document.addEventListener('submit',e=>{
@@ -295,9 +331,41 @@ document.addEventListener('click',e=>{
   if(!button || button.getAttribute("type")==="submit") return
   e.preventDefault()
   const d=button.dataset
-  if(d.act) dispatch(d.act)
+  if(d.replay!==undefined){
+    const model=$('.device')
+    model.classList.add('rewind')
+    void model.offsetWidth
+    model.classList.remove('rewind')
+    model.classList.add('replaying')
+  }else if(d.enlarge!==undefined){
+    const wide=document.body.classList.toggle('wide')
+    button.innerHTML=icon(wide?'collapse':'expand',17)
+    button.setAttribute('aria-pressed',String(wide))
+    button.title=wide?'Restore graph':'Expand graph'
+    button.setAttribute('aria-label',button.title)
+    if(wide) $('.board').scrollIntoView({block:'nearest'})
+  }else if(button.id==='theme'){
+    showPalette(palette.hidden)
+  }else if(d.finish){
+    theme(d.finish)
+    try{localStorage.setItem('traceback.theme',finish)}catch{}
+    palette.querySelector('[data-finish='+finish+']').focus({preventScroll:true})
+  }else if(d.art){
+    if(art===d.art)return
+    art=d.art
+    if(view==='home')refresh(false)
+    theme(finish)
+    try{localStorage.setItem('traceback.art',art)}catch{}
+    palette.querySelector('[data-art='+art+']').focus({preventScroll:true})
+  }else if(d.trail!==undefined){
+    $('.model').dataset.path=d.trail
+    document.querySelectorAll('[data-trail]').forEach(btn=>btn.setAttribute('aria-pressed',String(button===btn)))
+  }else if(d.guide!==undefined) $('#guide').showModal()
+  else if(d.close!==undefined) $('#guide').close()
+  else if(d.act) dispatch(d.act)
   else if(d.view||button.classList.contains('brand')){
-    view=d.view||'practice'
+    if($('#guide').open)$('#guide').close()
+    view=d.view||'home'
     confirmReset=false
     refresh()
   }else if(d.skill){
@@ -306,7 +374,8 @@ document.addEventListener('click',e=>{
     const el=$('#field'+index()+'-'+d.skill)
     el.classList.add('focus')
     el.scrollIntoView({block:'center'})
-  }else if(d.route) choose(d.route)
+  }else if(d.undo!==undefined) choose(selected.slice(0,-1))
+  else if(d.route) choose(d.route)
   else if(d.v && $('#attempt')){
     const g=graphFor()
     if(d.v===g.source) choose(g.source)
@@ -314,6 +383,30 @@ document.addEventListener('click',e=>{
     else $('#boardfoot').textContent='Follow a directed edge or tap '+g.source+' to restart.'
   }else if(d.frame!==undefined){frame=Number(d.frame);refresh(false)}
   else if(d.w){weight=Number(d.w);refresh(false)}
+})
+function preview(button,show){
+  if(!button || !$('#attempt'))return
+  const path=show?button.dataset.route:selected
+  $('#drawing').innerHTML=scene(graphFor(),path,row().step==='probe'?'BC':'',true)
+}
+for(const evt of ['pointerover','pointerout','focusin','focusout']){
+  document.addEventListener(evt,e=>{
+    if(e.pointerType==='touch')return
+    const b=e.target.closest('[data-route]')
+    if(b&&!b.contains(e.relatedTarget))preview(b,evt==='pointerover'||evt==='focusin')
+  })
+}
+document.addEventListener('keydown',e=>{
+  if(!palette.hidden){
+    if(e.key==='Escape'){showPalette(false);$('#theme').focus()}
+    return
+  }
+  if(e.key==='Escape'&&document.body.classList.contains('wide'))$('.enlarge')?.click()
+  if(e.ctrlKey||e.altKey||e.metaKey||!$('#attempt')||e.target.matches('input,select'))return
+  if(/^[1-5]$/.test(e.key)){
+    const b=document.querySelectorAll('[data-route]')[Number(e.key)-1]
+    if(b){b.focus();choose(b.dataset.route)}
+  }
 })
 window.addEventListener('storage',event=>{
   if(event.key===key && event.newValue!==JSON.stringify(db)) location.reload()

@@ -30,7 +30,7 @@ export function scene(g,selected='',changed='',interactive=false){
     const active=selected.includes(u)
     const valid=interactive && g.edges.some(([s,v])=>s===selected.at(-1)&&v===u)
     return `<g transform="translate(${xy[u]})" class="vertex ${active?'on':''} ${valid?'next':''}" data-v="${u}">
-    ${end?'<circle r="32" class="halo"/>':''}<circle r="26"/>
+    ${end?'<circle r="32" class="halo"/>':''}<circle class="floor" cy="4" r="26"/><circle r="26"/>
     <text y="8">${u}</text>
     ${end?`<text y="57" class="endpoint">${u===g.source?'START':'FINISH'}</text>`:''}</g>`
   }).join('')
@@ -40,6 +40,6 @@ export function scene(g,selected='',changed='',interactive=false){
 
 export function options(g,picked){
   return enumerate(g).sort((a,b)=>a.path.localeCompare(b.path)).map(({path},i)=>
-    `<button class="option ${picked===path?'selected':''}" aria-pressed="${picked===path}" data-route="${path}">
-      <span class="index">${'ABCDE'[i]}</span> ${arrowPath(path)} <span class="radio"></span></button>`).join('')
+    `<button type="button" class="option ${picked===path?'selected':''}" aria-pressed="${picked===path}" data-route="${path}">
+      <span class="index">${i+1}</span> ${arrowPath(path)} <span class="radio"></span></button>`).join('')
 }

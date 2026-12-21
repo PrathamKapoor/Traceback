@@ -1,0 +1,14 @@
+export const finishes=[
+  ['clay','Vermilion','Ivory and brick','#ba3c17','#fff8eb'],
+  ['night','After hours','Graphite and amber','#ffaf48','#171613'],
+  ['pine','Evergreen','Pine and sage','#006356','#eff6ed'],
+  ['paper','Blueprint','Cobalt and chalk','#2646ee','#fbfbfa'],
+  ['dark','Iris','Midnight and lilac','#a8a6ff','#12131d'],
+  ['ink','Carbon','Black and citron','#1f2126','#ecff4e']
+]
+export function paletteMenu(theme,art){
+  return `<div class="eyebrow">Colour</div>
+    <div class="picks">${finishes.map(([key,label,tip,a,b])=>`<button title="${tip}" data-finish="${key}" aria-pressed="${theme===key}"><i style="--a:${a};--b:${b}"></i>${label}</button>`).join('')}</div>
+    <div class="eyebrow">Illustration</div>
+    <div class="picks"><button data-art="instrument" aria-pressed="${art==='instrument'}">Route tracer</button><button data-art="atlas" aria-pressed="${art==='atlas'}">Terrain</button></div>`
+}
