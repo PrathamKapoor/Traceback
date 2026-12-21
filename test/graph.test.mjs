@@ -16,7 +16,7 @@ test('reject invalid graphs and edits',()=>{
   assert.throws(()=>solve(startGraph,'other'))
 })
 test('routing forms have unique minima',()=>{
-  assert.deepEqual(networks.map(g=>solve(g).cost),[8,7])
+  assert.deepEqual(networks.map(g=>solve(g).cost),[12,7])
   for(const g of networks) assert.ok(enumerate(g)[0].cost<enumerate(g)[1].cost)
 })
 test('Dijkstra agrees with independent DFS on 500 seeded directed graphs including cycles and disconnections',()=>{

@@ -55,6 +55,18 @@ export const startGraph=graph([
 export const labGraph=graph([['S','T',3],['S','A',2],['A','T',2]])
 // Distinct routing problems. These paths and weights are authored for Traceback.
 export const networks=[
-  graph([['P','R',6],['R','Z',5],['P','Q',2],['Q','M',5],['M','Z',1],['Q','Z',9],['R','M',4]],'P','Z'),
+  graph([['P','R',6],['R','Z',7],['P','Q',2],['Q','M',5],['M','Z',5],['Q','Z',14],['R','M',4]],'P','Z'),
   graph([['K','N',4],['N','X',6],['K','L',2],['L','X',11],['L','N',1],['N','V',2],['V','X',2]],'K','X')
 ]
+
+export function routing(index,round=0) {
+  const g=networks[index]
+  if(!round) return g
+  // Repeated practice uses new weights. Exclude it from any first-exposure pilot.
+  for(let salt=1;salt<=30;salt++){
+    const edges=g.edges.map(([u,v,w],i)=>[u,v,1+(w+round*(i+2)+salt*(i+1)**2)%12])
+    const candidate=graph(edges,g.source,g.target), paths=enumerate(candidate)
+    if(paths[0].cost<paths[1].cost && paths[0].path.length>=4) return candidate
+  }
+  return graph(g.edges.map(([u,v,w])=>[u,v,2*w]),g.source,g.target)
+}
