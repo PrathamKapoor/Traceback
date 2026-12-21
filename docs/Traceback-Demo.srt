@@ -1,0 +1,100 @@
+1
+00:00:00,000 --> 00:00:05,240
+Two students give the same wrong answer. How do you know which lesson each one needs?
+
+2
+00:00:05,240 --> 00:00:12,280
+Both students choose the route through A. Six plus three gives nine. The cheapest route actually costs eight.
+
+3
+00:00:12,280 --> 00:00:19,520
+One student counts edges. The other stops as soon as the search reaches the destination. Both rules predict nine.
+
+4
+00:00:19,520 --> 00:00:29,000
+Traceback tests seventy-seven ways to edit one edge. Only one separates the three predictions while keeping the same best route and avoiding ties.
+
+5
+00:00:29,000 --> 00:00:35,920
+The cost from B to C drops to three. Our first student still takes the two-edge path and answers nine.
+
+6
+00:00:35,920 --> 00:00:42,560
+They confirm that they counted edges. Now the tutor has a reason to compare hop count with total cost.
+
+7
+00:00:42,560 --> 00:00:49,200
+The tutor shows how an extra edge saves a unit of cost. Two plus five plus one makes eight.
+
+8
+00:00:49,200 --> 00:00:58,040
+Start again with the second student. Same first answer, same edit. This time they choose the path through C, costing ten.
+
+9
+00:00:58,040 --> 00:01:04,720
+They say they stopped when the destination was first reached. The agent checks that explanation against both routes.
+
+10
+00:01:04,720 --> 00:01:11,600
+Here is its interpretation. Students can challenge it. A guess or conflicting evidence leaves the question open.
+
+11
+00:01:11,600 --> 00:01:17,440
+Watch the search. The first offer to the destination costs ten. That value is tentative.
+
+12
+00:01:17,440 --> 00:01:21,760
+The route through A brings it down to nine. There is still a cheaper node waiting.
+
+13
+00:01:21,760 --> 00:01:26,800
+The route through D brings it down to eight. Now the destination can be settled.
+
+14
+00:01:26,800 --> 00:01:32,800
+Now the student takes over. A virtual pupil follows the same shortcut. Can the student break it?
+
+15
+00:01:32,800 --> 00:01:39,600
+With a direct cost of three, both methods agree. That example cannot show why the shortcut fails.
+
+16
+00:01:39,600 --> 00:01:45,760
+Raise the direct cost to five. The student predicts five for the pupil and four for the real minimum.
+
+17
+00:01:45,760 --> 00:01:51,040
+The solver confirms both predictions. The student has constructed a counterexample.
+
+18
+00:01:51,040 --> 00:01:58,200
+Next comes a fresh routing problem without hints. The first attempt is recorded separately from the guided exercise.
+
+19
+00:01:58,200 --> 00:02:03,840
+The new path costs twelve. A second network unlocks a day later to check what stuck.
+
+20
+00:02:03,840 --> 00:02:11,080
+Every skill links back to the actual attempts. The learner can inspect the evidence and the next review time.
+
+21
+00:02:11,080 --> 00:02:16,880
+Change the starting graph in the lab. The agent searches again and can recommend a different edit.
+
+22
+00:02:16,880 --> 00:02:23,040
+We advance the test clock by a day for this demonstration. The next check uses another network.
+
+23
+00:02:23,040 --> 00:02:29,720
+Only the first delayed answer updates the lesson format that was shown. A skipped review earns no credit.
+
+24
+00:02:29,720 --> 00:02:37,000
+Thompson sampling uses these outcomes to choose between a worked example and asking the learner to explain a step.
+
+25
+00:02:37,000 --> 00:02:45,480
+Traceback runs offline. These are scripted examples. A student pilot is the next step to measure learning.
+
