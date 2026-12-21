@@ -6,7 +6,11 @@ Pratham Kapoor · LearningPanda National AI Agents Hackathon 2026
 
 Traceback is an offline tutor for weighted shortest paths and link-state routing. It changes a single edge to distinguish two ways of getting the same wrong answer. Students can inspect the evidence, challenge the interpretation and teach a simulated pupil by constructing a counterexample. A fresh problem and a next-day check measure what they can do unaided.
 
-[Watch or download the 2 min 46 s demo](docs/Traceback-Demo.mp4) · [Transcript](docs/DEMO.md) · [Captions](docs/Traceback-Demo.srt) · [Feature deck](docs/Traceback-Feature-Deck.pdf) · [Research review](docs/Traceback-Literature-Review.pdf)
+[Watch or download the 2 min 45 s demo](docs/Traceback-Demo.mp4) · [Transcript](docs/DEMO.md) · [Captions](docs/Traceback-Demo.srt) · [Feature deck](docs/Traceback-Feature-Deck.pdf) · [Research review](docs/Traceback-Literature-Review.pdf)
+
+[Design and motion notes](docs/DESIGN.md) · [Compare six treatments](docs/hero-studies.png) · [Watch the animated heroes](docs/hero-motion.mp4)
+
+![Traceback’s route tracer with the five labelled parts](docs/overview.png)
 
 ![The adaptive follow-up changes one edge while keeping the same cheapest route.](docs/probe.png)
 
@@ -23,6 +27,8 @@ Open [localhost on port 8080](http://127.0.0.1:8080). On Windows, use `py -m htt
 For one portable HTML file, run `node scripts/pack.mjs` with Node 22 or newer and open `dist/Traceback.html` in a modern browser. A stable local web address is recommended for the next-day check because browsers handle file storage differently. The build embeds the styles, scripts, fonts and font licences.
 
 ## What to try
+
+On **Overview**, choose the split circle in the header to switch between the route tracer and interactive terrain. Each works in all six palettes. Use **Start practice** to open the first graph.
 
 The examples below reveal answers. Start with the app if you want to solve it yourself.
 
@@ -59,9 +65,10 @@ The optional browser suite requires Python, Playwright and a Chromium installati
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 test/browser.py
+python3 test/appearance.py
 ```
 
-The 17 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. These checks test the software. They do not validate learning efficacy.
+The 17 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. The appearance suite checks both illustrations, all six palettes, replay, keyboard navigation and reduced motion at seven widths. These checks test the software. They do not validate learning efficacy.
 
 ## Privacy and scope
 
@@ -69,6 +76,6 @@ Records live in browser storage. The app sends no analytics and makes no externa
 
 ## AI assistance and credits
 
-OpenAI ChatGPT and Codex assisted with literature synthesis, product design, implementation, testing, documentation and demo assembly. OpenAI image generation assisted with the presentation artwork. Demo narration uses Piper with the [LJ Speech medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium). Captions are provided. [DM Sans](assets/dm-sans-OFL.txt) and [DM Mono](assets/dm-mono-OFL.txt) are bundled as web subsets with their SIL Open Font Licences.
+OpenAI ChatGPT and Codex assisted with literature synthesis, product design, implementation, testing, documentation and demo assembly. OpenAI image generation assisted with the presentation artwork. Demo narration uses Piper with the [LJ Speech medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium). Captions are provided. The interface uses [Inter](assets/inter-OFL.txt) and [DM Mono](assets/dm-mono-OFL.txt). The original [DM Sans](assets/dm-sans-OFL.txt) files are also in the source tree. All three include their SIL Open Font Licences.
 
 MindMesh informed the idea of linking concepts to evidence. The earlier GATE study desk informed the compact study workflow. The application and its question graphs were written for this build. No code or question bank was copied from either project.
