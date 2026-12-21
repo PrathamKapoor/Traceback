@@ -1,0 +1,12 @@
+{
+  "name": "traceback-tutor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Pratham Kapoor",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/pack.mjs",
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1"
+  }
+}
