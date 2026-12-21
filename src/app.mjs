@@ -188,7 +188,7 @@ function dispatch(id) {
   }else if(id.startsWith('explain-')) r.explanation=id.slice(8)
   else switch(id){
     case 'teach': r.assignment=allocate(db.rounds,db.pilot);r.step='lesson';frame=0;break
-    case 'withdraw': withdraw(r);break
+    case 'withdraw': withdraw(r);frame=0;break
     case 'next': frame++;break
     case 'lab': r.step='lab';weight=3;break
     case 'pass': r.passed=true;r.step='transfer';break
@@ -204,3 +204,108 @@ function dispatch(id) {
   }
   refresh()
 }
+
+function mapView(){
+  const r=row()
+  const skills=[
+    ['Sum edge weights',r.first && r.second?[[startGraph,r.first],[r.probe.g,r.second]].every(([g,a])=>enumerate(g).find(x=>x.path===a.path).cost===a.cost)?'Both sums match':'Review addition':'Awaiting two routes','Each edge contributes its own cost.'],
+    ['Compare routes',r.finding?labels[r.finding.rule]:'Awaiting reasoning','Identify the rule behind a route choice.'],
+    ['Challenge a rule',r.lab.some(l=>l.success)?'Counterexample found':r.lab.length?'Needs another example':'Untried','Predict when the pupil and solver disagree.'],
+    ['Route independently',r.transfer?r.transfer.correct?'Correct first try':'Revisit paths':'Untried','Apply the same idea to a new link-state network.'],
+    ['Recall after a day',r.review?r.review.status==='skipped'?'Skipped':r.review.correct?'Correct first try':'Revisit paths':r.due?due()?'Ready':stamp(r.due):'Unscheduled','Check again without hints after 24 hours.']
+  ]
+  const focus=!r.first?'Begin with the cost of a route.':r.step==='done'?'Use the evidence to pick a skill to revisit.':r.due?due()?'The delayed network is ready.':'Come back on '+stamp(r.due)+' for an independent check.':skills[0][1]==='Review addition'?'Check each weight before comparing routes.':'Continue the open exercise to gather more evidence.'
+  return title('Skill map  /  Round '+(index()+1),'How the skills connect',focus)+
+  `<div class="skillgrid">${skills.map(([name,status,desc],i)=>`<button data-skill="${i}"><span class="index">0${i+1}</span><div><h3>${name}</h3><span>${desc}</span></div>${tag(status)}</button>`).join('')}</div>`+
+    `<div class="actions">${action('practice','Return to practice')}</div>`
+}
+const fieldNames=['Initial routes','Reasoning','Teaching lab','Independent attempt','Delayed check']
+function evidence(r,i){
+  const entry=a=>a?arrowPath(a.path)+' · '+a.cost+(a.guess?' (guess)':'')+' · '+stamp(a.at):'No answer yet'
+  const f=r.finding, a=r.assignment
+  const attempt=a=>entry(a)+(a?(a.correct?' · Correct':' · Miss'):'')
+  const fields=[
+    keyline('Original',entry(r.first))+keyline('Edited',entry(r.second))+(r.probe?keyline('Candidate edits',r.probe.checked+' checked · '+r.probe.eligible+' eligible'):''),
+    f?keyline('Interpretation',labels[f.rule])+`<p>${f.why}</p>`+(f.belief?
+      `<details><summary>Inspect model weights</summary><p>These weights use assumed noise rates. They are not measured probabilities of a misconception.</p>${rules.map((k,j)=>keyline(labels[k],(f.belief[j]*100).toFixed(1)+'%')).join('')}</details>`:'')+
+       (i===index()&&f.rule!=='other'&&!r.lab.length&&r.step!=='lab'?action('withdraw','Withdraw interpretation','plain'):''):'Waiting for your reasoning.',
+    (a?keyline('Suggested',formats[a.suggestion])+keyline('Shown',formats[a.shown]+(a.pilot?' · Randomised':'')):'')+
+    (r.lab.length?r.lab.map(m=>keyline('Direct cost '+m.w,'Predicted '+m.pupil+' / '+m.truth+' · '+(m.success?'Valid':'Try again'))).join(''):'No experiments yet.'),
+    attempt(r.transfer),
+    r.review?.status==='skipped'?'Skipped · No update':r.review?attempt(r.review):r.due?'Due '+stamp(r.due):'Waiting for independent attempt.'
+  ]
+  return `<article class="panel snapshot"><h2>Round ${i+1}</h2>${fields.map((s,j)=>`<section id="field${i}-${j}"><h3>${fieldNames[j]}</h3>${s}</section>`).join('')}</article>`
+}
+function journal(){
+  const arms=counts(db.rounds)
+  return title('Evidence  /  Local log','What the agent used','Review your choices, the lesson you saw and the outcomes that changed the next recommendation.')+
+    `<div class="journal"><div>${db.rounds.map(evidence).reverse().join('')}</div>${panel('Feedback loop','Lesson policy',
+     `<p>Only an answered next-day check counts. Each format starts with a Beta(1, 1) prior.</p>`+
+     Object.entries(arms).map(([name,[a,b]])=>keyline(formats[name],`Beta(${a}, ${b})`)).join('')+
+     `<p>Thompson sampling draws once per format and suggests the higher draw. In pilot mode, a separate coin flip assigns the lesson.</p>`+
+     keyline('Answered',db.rounds.filter(x=>x.review?.status==='answered').length)+keyline('Skipped',db.rounds.filter(x=>x.review?.status==='skipped').length)+keyline('Pending',db.rounds.filter(x=>x.due&&!x.review).length)+action('download','Export JSON')+action('practice','Return to practice','plain'))}</div>`
+}
+function settings(){
+  return title('On this device','Study settings','Traceback runs locally. No account, remote model or analytics service is required.')+
+    `<div class="journal">${panel('Local data','Your study record',
+    `<p>Use the same browser and address to return. Clearing browser storage deletes progress. An exported file includes timestamps and study answers. Review it before sharing.</p>`+action('download','Export local record')+
+     action('reset',confirmReset?'Cancel':'Reset progress','plain')+(confirmReset?message('This deletes all rounds, policy updates and pending reviews.','warn')+action('erase','Delete all data','choice'):'') )}
+     ${panel('Lesson assignment',db.pilot?'Randomised pilot':'Adaptive practice',
+      `<p>${db.pilot?'A coin flip chooses the lesson. The recommendation is still logged.':'The agent samples both formats using your previous delayed outcomes.'} Changes apply to the next unassigned lesson. Nothing is sent to researchers.</p>`+
+       action('pilot',db.pilot?'Use adaptive practice':'Enable randomised pilot','choice')+action('practice','Return to practice'))}</div>`
+}
+function download(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify({...db,policy:counts(db.rounds)},null,2)],{type:'application/json'}))
+  const a=document.createElement('a')
+  a.href=url
+  a.download='traceback-local-record.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+function refresh(resetScroll=true){
+  save()
+  const r=row()
+  const pages={start:question,probe:question,reason:rationale,finding,lesson,lab,transfer:question,result,review:question,done:result}
+  const views={practice:()=>progress()+pages[r.step](),journal,map:mapView,settings}
+  $('#main').innerHTML=views[view]()
+  document.querySelectorAll('[data-view]').forEach(btn=>btn.setAttribute('aria-current',btn.dataset.view===view?'page':'false'))
+  $('#save').textContent=stored?'Progress saved locally':'Storage unavailable · This session only'
+  if(resetScroll){$('#main').focus({preventScroll:true});window.scrollTo(0,0)}
+}
+document.addEventListener('submit',e=>{
+  e.preventDefault()
+  if(e.target.id==='attempt') acceptAttempt(e.target)
+  if(e.target.id==='predict') predict(e.target)
+})
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button,[data-v],.brand')
+  if(!button) return
+  e.preventDefault()
+  const d=button.dataset
+  if(d.act) dispatch(d.act)
+  else if(d.view||button.classList.contains('brand')){
+    view=d.view||'practice'
+    confirmReset=false
+    refresh()
+  }else if(d.skill){
+    view='journal'
+    refresh()
+    const el=$('#field'+index()+'-'+d.skill)
+    el.classList.add('focus')
+    el.scrollIntoView({block:'center'})
+  }else if(d.route) choose(d.route)
+  else if(d.v && $('#attempt')){
+    const g=graphFor()
+    if(d.v===g.source) choose(g.source)
+    else if(g.edges.some(([u,v])=>u===selected.at(-1)&&v===d.v)) choose(selected+d.v)
+    else $('#boardfoot').textContent='Follow a directed edge or tap '+g.source+' to restart.'
+  }else if(d.frame!==undefined){frame=Number(d.frame);refresh(false)}
+  else if(d.w){weight=Number(d.w);refresh(false)}
+})
+window.addEventListener('storage',event=>{
+  if(event.key===key && event.newValue!==JSON.stringify(db)) location.reload()
+})
+setInterval(()=>{
+  if(view==='practice' && row().step==='result' && due() && !$('[data-act="review"]')) refresh(false)
+},15000)
+refresh()
