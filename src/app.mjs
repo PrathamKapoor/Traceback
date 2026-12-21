@@ -54,7 +54,7 @@ function question(){
   const header=route?title(review?'Next-day review':'Independent check','Route a packet',`Which path from ${g.source} to ${g.target} has the lowest total link cost? You have one unaided attempt.`):
     changed?title('Adaptive probe','One cost changed',`The cost from B to C fell from ${r.probe.old} to ${r.probe.w}. Which route would you take now?`):
     title('Algorithms   /   Shortest paths','Find the cheapest route','Travel from S to T. Choose a path and add up its edge costs.')
-  const caption=changed?'B → C changed &nbsp; <s>7</s> &nbsp; <strong>3</strong>':route?'Link costs are additive. Follow the arrows.':'Pick a route on the right or tap the nodes in order.'
+  const caption=changed?'B → C changed &nbsp; <s>7</s> &nbsp; <strong>3</strong>':route?'Link costs are additive. Follow the arrows.':'Choose a route or tap the nodes in order.'
   selected=g.source
   return header+pair(board(g,route?'Link-state network':changed?'Modified graph':'Directed graph',selected,changed?'BC':'',true,caption),
     panel(route?'No hints':'Your answer','Choose a path',`<form id="attempt">
@@ -279,7 +279,7 @@ document.addEventListener('submit',e=>{
 })
 document.addEventListener('click',e=>{
   const button=e.target.closest('button,[data-v],.brand')
-  if(!button) return
+  if(!button || button.getAttribute("type")==="submit") return
   e.preventDefault()
   const d=button.dataset
   if(d.act) dispatch(d.act)
