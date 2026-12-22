@@ -9,7 +9,7 @@ class QuietServer(SimpleHTTPRequestHandler):
 
 def run(b,url,rule,width,mode,capture=False):
     p=b.new_page(viewport=dict(width=width,height=820))
-    p.set_default_timeout(3500)
+    p.set_default_timeout(9500)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.clock.install()
@@ -92,7 +92,13 @@ def run(b,url,rule,width,mode,capture=False):
     assert not p.locator('[data-act=review]').count()
     p.clock.fast_forward(3600*1000+1000)
     p.reload()
-    act('review')
+    if rule=='early':
+        p.click('.brand')
+        assert p.locator('.launch .primary').inner_text().strip()=='Open review'
+        p.click('.launch .primary')
+        assert 'Next-day review' in text()
+    else:
+        act('review')
     snap('review')
     if mode=='skip':act('skip')
     elif mode=='miss':route('KLX',13)

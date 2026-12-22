@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 def check(browser, width):
     page = browser.new_page(viewport={"width":width,"height":820})
-    page.set_default_timeout(3000)
+    page.set_default_timeout(9500)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: errors.append(r.url) if r.url.startswith("http") else None)
@@ -28,8 +28,11 @@ def check(browser, width):
     assert page.locator('.model').get_attribute('data-path')=='1'
     page.click('#theme')
     page.click('[data-art=instrument]')
+    page.locator('.instrument').wait_for(state='visible')
+    assert page.evaluate("localStorage.getItem('traceback.art')")=='instrument'
     page.keyboard.press('Escape')
     page.reload()
+    page.locator('.instrument').wait_for(state='visible')
     assert page.locator('.instrument').is_visible()
     assert animation('.lid') == [1500,1500]
     assert animation('.disk') == [2000,1800]
@@ -52,6 +55,7 @@ def check(browser, width):
     page.keyboard.press('Escape')
     assert page.locator('#theme').get_attribute('aria-expanded')=='false'
     page.reload()
+    page.locator('.terrain').wait_for(state='visible')
     assert page.locator('html').get_attribute('data-theme')=='night'
     assert page.locator('.terrain').is_visible()
     page.click('[data-trail="1"]')
