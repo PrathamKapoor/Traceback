@@ -39,7 +39,7 @@ function terrain(){
       lines.push('M'+top[j]+'L'+bottom[j])
     }
     mesh+=`<path fill="var(--map)" stroke="none" d="M${top.join('L')}L${bottom.reverse().join('L')}Z"/>
-    <path class="mesh" d="M${top.join('L')}${lines.join('')}"/>`
+    <path class="mesh" style="--strip:${i}" d="M${top.join('L')}${lines.join('')}"/>`
   }
   const paths=[
     [[-15,20],[-9,18],[-3,20],[4,17],[9,20],[15,20]],
@@ -94,7 +94,7 @@ const sketches=[
   '<path d="m5 36 28 14 27-14M5 29l28 14 27-14M5 22l28 14 27-14L32 8Z"/><path d="M13 21h38M32 13v17" stroke-dasharray="3 3"/><circle cx="32" cy="21" r="4"/>',
   '<path d="M10 30a21 21 0 1 0 4-13m-1-9 1 10 10-1"/><path d="M31 16v13l10 6"/><circle cx="31" cy="29" r="2.5"/><path d="M4 23h10M1 29h7M6 35h7"/>'
 ]
-export function welcome(resume,ready,art='instrument'){
+export function welcome(resume,ready,art='atlas'){
   const info=[
     ['Trace a route','Choose a path, total its costs and explain your decision.'],
     ['Test your rule','Change one edge to make a virtual pupil’s shortcut fail.'],

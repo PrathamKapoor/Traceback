@@ -1,4 +1,4 @@
-import {finishes,paletteMenu} from './appearance.mjs'
+import {appearanceFor,paletteMenu} from './appearance.mjs'
 import {welcome,icon} from './atlas.mjs'
 import {explore} from './explore.mjs'
 import {solve,enumerate,edit,labGraph,startGraph,routing} from './graph.mjs'
@@ -16,7 +16,11 @@ try{
   if(raw && JSON.parse(raw)?.version===1) db=JSON.parse(raw)
 }catch{stored=false}
 if (db.rounds.at(-1).first) view='practice'
-let art='instrument', finish='clay'
+let preferences=appearanceFor()
+try{
+  preferences=appearanceFor(localStorage.getItem('traceback.theme'),localStorage.getItem('traceback.art'))
+}catch{}
+let {art,finish}=preferences
 const palette=$('#palette')
 function theme(mode){
   finish=mode
@@ -26,11 +30,6 @@ function theme(mode){
   palette.querySelector('.picks:last-child').hidden=view!=='home'
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
 }
-try{
-  const choice=localStorage.getItem('traceback.theme')
-  if(finishes.some(([id])=>id===choice))finish=choice
-  if(localStorage.getItem('traceback.art')==='atlas')art='atlas'
-}catch{}
 theme(finish)
 $('#profile').innerHTML=icon('settings')
 $('[data-close]').innerHTML=icon('close')
