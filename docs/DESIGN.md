@@ -1,8 +1,8 @@
 # Traceback design study
 
-**How did you get there?** The question asks for a path through a graph and a reason for choosing it. The current landing page traces two routes across the same wireframe hill. Switch between Route A and Route B to see the difference. The black surface (#000000) keeps the orange route (#FF5200) and the dotted white alternative visible. The mesh resolves in strips, with a static version for reduced motion.
+**How did you get there?** The question asks for a path through a graph and a reason for choosing it. The current landing page traces two routes across the same wireframe hill. Switch between Route A and Route B to see the difference. The black surface (#000000) keeps the orange route (#FF5200) and the dotted white alternative visible. The tallest peaks rise and fall as the camera turns. The selected route and tracer follow that same changing surface.
 
-![The final jet-black terrain](terrain.jpg)
+![The moving jet-black terrain](terrain.jpg)
 
 In the alternate illustration, the route lifts off a small instrument. Underneath it are the edge that can change, the solver that checks the answer and the board that retains the learner’s evidence.
 
@@ -12,7 +12,7 @@ In the alternate illustration, the route lifts off a small instrument. Underneat
 
 Open **Overview → Appearance** using the split circle in the header. Pick any illustration and colour combination. The browser remembers both choices when local storage is available. The study screens use the same colours. Illustration controls are available on Overview.
 
-[Watch the motion study](hero-motion.mp4)
+[Watch the early motion study](hero-motion.mp4)
 
 ![Six hero studies labelled A to F](hero-studies.png)
 
@@ -25,9 +25,13 @@ Open **Overview → Appearance** using the split circle in the header. Pick any 
 | E | Route tracer · Iris | Pale lines and a peach signal separate the circuit from the dark board. |
 | F | Terrain · Blueprint | Blue hatching and a contrasting route give the two paths the feel of a diagram in a textbook. |
 
-The two models are drawn at runtime. The terrain in [atlas.mjs](../src/atlas.mjs) projects a mathematical height field onto a plane. **Route A** and **Route B** switch the path across the same surface. This opening illustration is unscored. The weighted graph in Practice is the actual exercise.
+The two models are drawn at runtime. The [terrain renderer](../src/terrain.mjs) projects a 54 × 54 grid of cells onto a canvas. Grid points and both routes share the same six peaks, time and camera. A pointer adjusts the view. Touch scrolling works without dragging the model.
+
+**Route A** starts at 2 + 3 + 2. **Route B** stays at 3 + 2 + 3. The middle edge of A can vary from 1 to 9. At 4 the routes tie. At 5 the shorter route is B. Switching paths only moves the tracer. These edits stay out of the evidence record.
 
 ## Motion
+
+Pause or resume using the control beside the terrain. A reduced-motion preference starts the model paused. The page suspends drawing while hidden or outside the viewport and releases the frame callback and observers on navigation. The [motion regression](../test/motion.py) compares pixels above both routes after several seconds so a moving dot alone cannot pass.
 
 [The route tracer](../src/instrument.mjs) projects local component coordinates onto stacked SVG planes. Each part has its own drawing and transform origin. CSS moves the planes, rotates the indicator and fades in annotations. Vector geometry keeps the annotations selectable in code, makes colour changes immediate and keeps the standalone app independent of a GPU or remote asset host.
 

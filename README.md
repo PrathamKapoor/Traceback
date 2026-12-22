@@ -6,13 +6,13 @@ Pratham Kapoor · LearningPanda National AI Agents Hackathon 2026
 
 Traceback is an offline tutor for weighted shortest paths and link-state routing. It changes a single edge to distinguish two ways of getting the same wrong answer. Students can inspect the evidence, challenge the interpretation and teach a simulated pupil by constructing a counterexample. A fresh problem and a next-day check measure what they can do unaided.
 
-[Watch or download the 2 min 45 s demo](docs/Traceback-Demo.mp4) · [Transcript](docs/DEMO.md) · [Captions](docs/Traceback-Demo.srt) · [Feature deck](docs/Traceback-Feature-Deck.pdf) · [Research review](docs/Traceback-Literature-Review.pdf)
+[Open Traceback](https://traceback-eight-nu.vercel.app) · [Watch or download the original 2 min 45 s demo](docs/Traceback-Demo.mp4) · [Transcript](docs/DEMO.md) · [Captions](docs/Traceback-Demo.srt) · [Feature deck](docs/Traceback-Feature-Deck.pdf) · [Research review](docs/Traceback-Literature-Review.pdf)
 
-[Design and motion notes](docs/DESIGN.md) · [Compare six treatments](docs/hero-studies.png) · [Watch the animated heroes](docs/hero-motion.mp4)
+[Design and motion notes](docs/DESIGN.md) · [Compare six treatments](docs/hero-studies.png) · [Watch the original motion studies](docs/hero-motion.mp4)
 
 ![Traceback opens on two selectable routes through an orange wireframe mountain](docs/terrain.jpg)
 
-**Jet black** and **Terrain** are the defaults. The original walkthrough uses Vermilion and the route tracer. You can choose either illustration in the split-circle menu.
+**Jet black** and **Terrain** are the defaults. The hills move continuously, with a play or pause control at the lower right. Browsers with reduced motion enabled start paused. The original walkthrough uses Vermilion and the route tracer. You can choose either illustration in the split-circle menu.
 
 ![Practice screen with an interactive weighted graph](docs/practice.jpg)
 
@@ -32,7 +32,9 @@ For one portable HTML file, run `node scripts/pack.mjs` with Node 22 or newer an
 
 ## What to try
 
-On **Overview**, choose the split circle in the header to switch between the route tracer and interactive terrain. Each works in all six palettes. Use **Start practice** to open the first graph.
+On **Overview**, increase the middle cost on A from 3 to 4. Both routes now cost 8. Increase it again and follow Route B to see the cheaper alternative. The illustration is unscored. The split circle in the header lets you switch between the terrain and route tracer in six palettes.
+
+Use **Start practice** to open the first graph. Visiting the skill map or evidence keeps an unfinished route in memory until you submit it, reset the session or reload the page.
 
 The examples below reveal answers. Start with the app if you want to solve it yourself.
 
@@ -70,9 +72,10 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 test/browser.py
 python3 test/appearance.py
+python3 test/motion.py
 ```
 
-The 20 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. The appearance suite checks both illustrations, all six palettes, replay, keyboard navigation and reduced motion at seven widths. These checks test the software. They do not validate learning efficacy.
+The 23 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. The appearance suite checks both illustrations, all six palettes, replay, keyboard navigation and reduced motion at seven widths. The motion suite checks changing pixels above the route after more than five seconds, pause and resume, both cost limits and preservation of unfinished answers. These checks cover software behaviour. Learning outcomes still require a student study.
 
 ## Privacy and scope
 
