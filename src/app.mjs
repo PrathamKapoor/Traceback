@@ -1,3 +1,4 @@
+import {animateRelief,routeComparison} from './terrain.mjs'
 import {appearanceFor,paletteMenu} from './appearance.mjs'
 import {welcome,icon} from './atlas.mjs'
 import {explore} from './explore.mjs'
@@ -8,6 +9,8 @@ import {arrowPath,scene,options} from './scene.mjs'
 
 const $=s=>document.querySelector(s)
 let simEdge='BC', simWeight=7, after=false
+let draft=null
+let reliefControl=null, routeWeight=3, chosenTrail='0'
 const key='traceback.study.v1'
 const fresh=()=>({version:1,pilot:false,rounds:[{step:'start',lab:[],started:Date.now()}]})
 let db=fresh(), stored=true, view='home', selected='', weight=3, frame=0, confirmReset=false
@@ -52,7 +55,7 @@ const action=(id,text,kind='primary')=>`<button type="button" class="${kind}" da
 const title=(over,head,sub)=>`<div class="title"><div class="eyebrow">${over}</div><h1>${head}</h1><p>${sub}</p></div>`
 const keyline=(name,value)=>`<div class="keyline"><span>${name}</span><strong>${value}</strong></div>`
 const tag=text=>`<span class="tag">${text}</span>`
-const panel=(over,head,body)=>`<section class="panel"><div class="eyebrow">${over}</div><h2>${head}</h2>${body}</section>`
+const panel=(over,head,body)=>`<section class="panel">${over?`<div class="eyebrow">${over}</div>`:''}<h2>${head}</h2>${body}</section>`
 const pair=(left,right)=>`<div class="pair">${left}${right}</div>`
 const number=(name,text)=>`<label class="field">${text}<input type="number" name="${name}" min="0" max="999" required step="1" inputmode="numeric" placeholder="–" autocomplete="off"></label>`
 const submit=text=>`<button class="primary" type="submit">${text}${icon('arrow',19)}</button>`
@@ -70,7 +73,7 @@ function save(){
 }
 function board(g,name,path='',change='',interactive=false,foot=''){
   return `<section class="board">
-    <div class="boardtop"><span><i></i> ${name}</span>${tag(g.nodes.length+' nodes · '+g.edges.length+' edges')}<button class="enlarge" data-enlarge title="Expand graph" aria-label="Expand graph" aria-pressed="false">${icon('expand',17)}</button></div>
+    <div class="boardtop"><span>${name}</span>${tag(g.nodes.length+' nodes · '+g.edges.length+' edges')}<button class="enlarge" data-enlarge title="Expand graph" aria-label="Expand graph" aria-pressed="false">${icon('expand',17)}</button></div>
     <div id="drawing">${scene(g,path,change,interactive)}</div>
     <div class="boardfoot" ><span id="boardfoot" aria-live="polite">${foot || 'Follow the arrows. Each number is an edge cost.'}</span>${interactive?`<button class="undo" data-undo disabled>${icon('back',15)} Undo</button>`:''}</div>
   </section>`
@@ -78,18 +81,18 @@ function board(g,name,path='',change='',interactive=false,foot=''){
 const steps=[['start'],['probe','reason','finding'],['lesson'],['lab'],['transfer'],['result','review','done']]
 function progress() {
   const i=steps.findIndex(group=>group.includes(row().step))
-  return `<ol class="track" aria-label="Session progress">${['Route','Reasoning','Lesson','Teach','Transfer','Review'].map((label,j)=>`<li ${j===i?'aria-current="step"':''} class="${j<i?'past':j===i?'current':''}"><span>${j<i?icon('check',14):j+1}</span>${label}</li>`).join('')}</ol>`
+  return `<ol class="track" aria-label="Session progress">${['Route','Reasoning','Lesson','Teach','Transfer','Review'].map((label,j)=>`<li ${j===i?'aria-current="step"':''} class="${j<i?'past':j===i?'current':''}"><span>${j<i?icon('check',14):'0'+(j+1)}</span>${label}</li>`).join('')}</ol>`
 }
 function question(){
   const r=row(), g=graphFor(), changed=r.step==='probe', transfer=r.step==='transfer', review=r.step==='review'
   const route=transfer||review
   const header=route?title(review?'Next-day review':'Independent check','Route a packet',`Which path from ${g.source} to ${g.target} has the lowest total link cost? You have one unaided attempt.`):
-    changed?title('Adaptive probe','One cost changed',`The cost from B to C fell from ${r.probe.old} to ${r.probe.w}. Which route would you take now?`):
-    title('Algorithms  /  Shortest paths','Find the cheapest route','Choose a path from S to T and add up its edge costs.')
-  const caption=changed?'B → C changed &nbsp; <s>7</s> &nbsp; <strong>3</strong>':route?'Link costs are additive. Follow the arrows.':'Tap the nodes in order or choose a route.'
+    changed?title('Second route','One cost changed',`The cost from B to C fell from ${r.probe.old} to ${r.probe.w}. Which route would you take now?`):
+    title('Shortest paths','Find the cheapest route','Get from S to T for as little as possible. Add up the numbers on the arrows.')
+  const caption=changed?'B → C changed &nbsp; <s>7</s> &nbsp; <strong>3</strong>':route?'Link costs are additive. Follow the arrows.':'Tap the nodes in order or select a route.'
   selected=g.source
   return header+pair(board(g,route?'Link-state network':changed?'Modified graph':'Directed graph',selected,changed?'BC':'',true,caption),
-    panel(route?'No hints':'Your answer','Choose a path',`<form id="attempt">
+    panel('','Your route',`<form id="attempt">
     <div class="options">${options(g,'')}</div>${number('cost','Total cost')}
     <label class="check"><input type="checkbox" name="guess"> I’m guessing</label>
     <div id="error" role="alert"></div>
@@ -106,7 +109,7 @@ function finding(){
   const r=row(),d=r.finding
   return title('Evidence check',d.rule==='other'?'Let’s leave this open':d.rule==='optimal'?'You found both minimums':'Does this fit your method?',d.why)+
     pair(board(r.probe.g,'Second attempt',r.second.path,'BC',false,summary(r.probe.g,r.second)),
-      panel('Agent assessment',labels[d.rule],
+      panel('Your method',labels[d.rule],
         keyline('First route',arrowPath(r.first.path)+' · '+r.first.cost)+keyline('After the edit',arrowPath(r.second.path)+' · '+r.second.cost)+
         `<p>${reasons[r.reason]??"Interpretation withdrawn."}</p>
         <details><summary>Why did the agent change B → C?</summary><p>It tested ${r.probe.checked} edits. ${r.probe.eligible} preserved the unique optimum, avoided distance ties and separated all three predictions. Expected information gain was ${r.probe.score.toFixed(2)} bits under the assumed model.</p></details>
@@ -178,7 +181,7 @@ function lab(){
   const feedback=!current?'':message(`Pupil ${current.model} · Minimum ${current.best}. ${current.model===current.best?'They agree here. Try a different cost.':example?'Your predictions match. The two-edge route wins at 2 + 2.':'The routes diverge. Try another cost and predict both totals.'}`,example?'':'warn')
   return title('Teach the pupil','Can you break the rule?',prompt+' Change S → T so the pupil loses. Predict both costs before checking.')+
   pair(board(g,'Your experiment',example?'SAT':'','ST',false,'Only the direct edge can change. All costs are positive.'),
-    panel('Counterexample lab','Change the direct cost',
+    panel('Practice','Change the direct cost',
       `<div class="weights">${[1,2,3,4,5,6,7].map(w=>`<button data-w="${w}" aria-pressed="${weight===w}">${w}</button>`).join('')}</div>`+
       (example?feedback+action('transfer','Try a new network'):
       `<form id="predict">${number('pupil','Pupil’s answer')}${number('best','Actual minimum')}${feedback}${submit('Test my predictions')}</form>`+
@@ -273,7 +276,7 @@ function evidence(r,i){
 }
 function journal(){
   const arms=counts(db.rounds)
-  return title('Evidence  /  Local log','What the agent used','Review your choices, the lesson you saw and the outcomes that changed the next recommendation.')+
+  return title('Your record','Evidence','See your routes, the tutor’s interpretation and the lesson you tried.')+
     `<div class="journal"><div>${db.rounds.map(evidence).reverse().join('')}</div>${panel('Feedback loop','Lesson policy',
      `<p>Only an answered next-day check counts. Each format starts with a Beta(1, 1) prior.</p>`+
      Object.entries(arms).map(([name,[a,b]])=>keyline(formats[name],`Beta(${a}, ${b})`)).join('')+
@@ -281,9 +284,9 @@ function journal(){
      keyline('Answered',db.rounds.filter(x=>x.review?.status==='answered').length)+keyline('Skipped',db.rounds.filter(x=>x.review?.status==='skipped').length)+keyline('Pending',db.rounds.filter(x=>x.due&&!x.review).length)+(row().finding?action('explore','Test the agent','choice'):'')+action('download','Export JSON')+action('practice','Return to practice','plain'))}</div>`
 }
 function settings(){
-  return title('On this device','Study settings','Traceback runs locally. No account, remote model or analytics service is required.')+
+  return title('This browser','Study settings','Your answers and lesson history stay on this device.')+
     `<div class="journal">${panel('Local data','Your study record',
-    `<p>Use the same browser and address to return. Clearing browser storage deletes progress. An exported file includes timestamps and study answers. Review it before sharing.</p>`+action('download','Export local record')+
+    `<p>Return in this browser for tomorrow’s review. Clearing site data erases your progress. Exports include your answers and timestamps.</p>`+action('download','Export local record')+
      action('reset',confirmReset?'Cancel':'Reset progress','plain')+(confirmReset?message('This deletes all rounds, policy updates and pending reviews.','warn')+action('erase','Delete all data','choice'):'') )}
      ${panel('Lesson assignment',db.pilot?'Randomised pilot':'Adaptive practice',
       `<p>${db.pilot?'A coin flip chooses the lesson. The recommendation is still logged.':'The agent samples both formats using your previous delayed outcomes.'} Changes apply to the next unassigned lesson. Nothing is sent to researchers.</p>`+
@@ -297,14 +300,47 @@ function download(){
   a.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
+function updateComparison(){
+  const state=routeComparison(routeWeight)
+  $('#middle-cost').textContent=routeWeight
+  $('#verdict').textContent=state.verdict
+  $('[data-operand]').textContent=routeWeight
+  $('[data-total]').textContent=state.a
+  $('[data-adjust="-1"]').disabled=routeWeight===1
+  $('[data-adjust="1"]').disabled=routeWeight===9
+  $('.model').dataset.path=chosenTrail
+  document.querySelectorAll('[data-trail]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.trail===chosenTrail)))
+}
+
 function refresh(resetScroll=true){
+  reliefControl?.destroy()
+  reliefControl=null
   save()
   const r=row()
   const pages={start:question,probe:question,reason:rationale,finding,lesson,lab,transfer:question,result,review:question,done:result}
   const views={home:()=>welcome(!!r.first,due()&&!r.review,art),explore:()=>explore(simEdge,simWeight,after),practice:()=>progress()+pages[r.step](),journal,map:mapView,settings}
   document.body.dataset.view=view
   document.body.classList.remove('wide')
+  // Preserve a draft across in-page detours. A submission, reset or new
+  // round invalidates it, and it never enters the saved evidence.
+  const form=$('#attempt')
+  if(form)draft={round:form.round,step:form.stepId,path:selected,cost:form.elements.cost.value,guess:form.elements.guess.checked}
+  if(draft && (draft.round!==r || draft.step!==r.step))draft=null
   $('#main').innerHTML=views[view]()
+  const next=$('#attempt')
+  if(next){
+    next.round=r
+    next.stepId=r.step
+    if(draft){
+      if(draft.path!==graphFor().source)choose(draft.path)
+      next.elements.cost.value=draft.cost
+      next.elements.guess.checked=draft.guess
+    }
+  }
+  if($('.relief')){
+    updateComparison()
+    reliefControl=animateRelief($('.relief'))
+  }
   $('#palette .eyebrow:nth-child(3)').hidden=view!=='home'
   $('#palette .picks:last-child').hidden=view!=='home'
   document.querySelectorAll('header [data-view]').forEach(btn=>btn.setAttribute('aria-current',btn.dataset.view===(view==='explore'?'journal':view)?'page':'false'))
@@ -357,14 +393,21 @@ document.addEventListener('click',e=>{
     try{localStorage.setItem('traceback.art',art)}catch{}
     palette.querySelector('[data-art='+art+']').focus({preventScroll:true})
   }else if(d.trail!==undefined){
-    $('.model').dataset.path=d.trail
-    document.querySelectorAll('[data-trail]').forEach(btn=>btn.setAttribute('aria-pressed',String(button===btn)))
+    chosenTrail=d.trail
+    updateComparison()
+    reliefControl.trace()
+  }else if(d.adjust!==undefined){
+    routeWeight=Math.max(1,Math.min(9,routeWeight+Number(d.adjust)))
+    chosenTrail='0'
+    updateComparison()
+    reliefControl.trace()
   }else if(d.guide!==undefined) $('#guide').showModal()
   else if(d.close!==undefined) $('#guide').close()
   else if(d.act) dispatch(d.act)
   else if(d.view||button.classList.contains('brand')){
     if($('#guide').open)$('#guide').close()
     view=d.view||'home'
+    if(view==='practice' && button.closest('.launch') && due() && row().step==='result') row().step='review'
     confirmReset=false
     refresh()
   }else if(d.skill){
@@ -412,5 +455,9 @@ window.addEventListener('storage',event=>{
 })
 setInterval(()=>{
   if(view==='practice' && row().step==='result' && due() && !$('[data-act="review"]')) refresh(false)
+  if(view==='home' && due() && row().step==='result'){
+    const label=$('.launch .primary').firstChild
+    if(label.nodeValue!=='Open review')label.nodeValue='Open review'
+  }
 },15000)
 refresh()

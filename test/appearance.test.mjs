@@ -9,8 +9,8 @@ test('first visits and unknown settings open jet black terrain',()=>{
     assert.equal(finish,'night')
     assert.equal(art,'atlas')
     const html=welcome(false,false,art)
-    assert.match(html,/class="terrain"/)
-    assert.equal((html.match(/class="mesh"/g)||[]).length,60)
+    assert.match(html,/<canvas [^>]+class="terrain"/)
+    assert.match(html,/data-motion [^>]+aria-label="Pause terrain animation"/)
     assert.equal((html.match(/data-trail=/g)||[]).length,2)
     assert.doesNotMatch(html,/NaN|undefined/)
   }
