@@ -23,7 +23,7 @@ def check(browser, width):
     assert page.locator('html').get_attribute('data-theme')=='night'
     assert page.locator('.terrain').is_visible()
     assert page.locator('body').evaluate('el=>getComputedStyle(el).backgroundColor')=='rgb(0, 0, 0)'
-    assert page.locator('.launch .primary').evaluate('el=>getComputedStyle(el).backgroundColor')=='rgb(255, 80, 0)'
+    assert page.locator('.launch .primary').evaluate('el=>getComputedStyle(el).backgroundColor')=='rgb(255, 82, 0)'
     page.click('[data-trail="1"]')
     assert page.locator('.model').get_attribute('data-path')=='1'
     page.click('#theme')

@@ -1,5 +1,5 @@
 export const finishes=[
-  ['night','Jet black','Black and orange','#ff5000','#000000'],
+  ['night','Jet black','Black and Swiggy orange','#ff5200','#000000'],
   ['clay','Vermilion','Ivory and brick','#ba3c17','#fff8eb'],
   ['pine','Evergreen','Pine and sage','#006356','#eff6ed'],
   ['paper','Blueprint','Cobalt and chalk','#2646ee','#fbfbfa'],

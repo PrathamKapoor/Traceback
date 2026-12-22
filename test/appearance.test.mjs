@@ -27,3 +27,7 @@ test('all saved palette and drawing choices are respected',()=>{
     assert.match(welcome(true,true,model),/Open review/)
   }
 })
+
+test('the Jet black swatch uses the Campus Table orange',()=>{
+  assert.deepEqual(finishes.find(([key])=>key==='night').slice(-2),['#ff5200','#000000'])
+})

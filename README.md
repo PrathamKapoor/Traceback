@@ -72,7 +72,7 @@ python3 test/browser.py
 python3 test/appearance.py
 ```
 
-The 19 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. The appearance suite checks both illustrations, all six palettes, replay, keyboard navigation and reduced motion at seven widths. These checks test the software. They do not validate learning efficacy.
+The 20 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. The appearance suite checks both illustrations, all six palettes, replay, keyboard navigation and reduced motion at seven widths. These checks test the software. They do not validate learning efficacy.
 
 ## Privacy and scope
 

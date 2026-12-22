@@ -207,7 +207,7 @@ dialog b{color:var(--ink)}
   color-scheme:dark;
   --paper:#000000;--card:#090909;--base:#121212;--map:#000000;
   --ink:#faf9f7;--soft:#c8c6c5;--quiet:#a6a6a6;--line:#292929;--rim:#505050;
-  --blue:#ff5000;--hover:#ff6a23;--tint:#231008;--pale:#49210d;--route:#ff5000;--signal:#faf9f7;--on:#000000;
+  --blue:#ff5200;--hover:#ff6a23;--tint:#231008;--pale:#49210d;--route:#ff5200;--signal:#faf9f7;--on:#000000;
   --edge:#a6a6a6;--warning:#82d4ff;--highlight:#102332
 }
 [data-theme=pine]{

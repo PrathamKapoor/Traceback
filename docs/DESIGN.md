@@ -1,6 +1,6 @@
 # Traceback design study
 
-**How did you get there?** The question asks for a path through a graph and a reason for choosing it. The current landing page traces two routes across the same wireframe hill. Switch between Route A and Route B to see the difference. The black surface (#000000) keeps the orange route (#FF5000) and the dotted white alternative visible. The mesh resolves in strips, with a static version for reduced motion.
+**How did you get there?** The question asks for a path through a graph and a reason for choosing it. The current landing page traces two routes across the same wireframe hill. Switch between Route A and Route B to see the difference. The black surface (#000000) keeps the orange route (#FF5200) and the dotted white alternative visible. The mesh resolves in strips, with a static version for reduced motion.
 
 ![The final jet-black terrain](terrain.jpg)
 
