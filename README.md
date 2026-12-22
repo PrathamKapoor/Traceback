@@ -10,7 +10,11 @@ Traceback is an offline tutor for weighted shortest paths and link-state routing
 
 [Design and motion notes](docs/DESIGN.md) · [Compare six treatments](docs/hero-studies.png) · [Watch the animated heroes](docs/hero-motion.mp4)
 
-![Traceback’s route tracer with the five labelled parts](docs/overview.png)
+![Traceback opens on two selectable routes through an orange wireframe mountain](docs/terrain.jpg)
+
+**Jet black** and **Terrain** are the defaults. The original walkthrough uses Vermilion and the route tracer. You can choose either illustration in the split-circle menu.
+
+![Practice screen with an interactive weighted graph](docs/practice.jpg)
 
 ![The adaptive follow-up changes one edge while keeping the same cheapest route.](docs/probe.png)
 
@@ -68,7 +72,7 @@ python3 test/browser.py
 python3 test/appearance.py
 ```
 
-The 17 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. The appearance suite checks both illustrations, all six palettes, replay, keyboard navigation and reduced motion at seven widths. These checks test the software. They do not validate learning efficacy.
+The 19 automated JavaScript tests include 500 seeded solver comparisons, all 84 settings in the graph editor, uncertainty, delayed credit and synthetic pilot data. The five browser journeys exercise widths from 320 to 1440 pixels, both source and portable builds, local reloads, correction, exported records and a controlled test clock. The appearance suite checks both illustrations, all six palettes, replay, keyboard navigation and reduced motion at seven widths. These checks test the software. They do not validate learning efficacy.
 
 ## Privacy and scope
 

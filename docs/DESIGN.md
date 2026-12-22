@@ -1,6 +1,10 @@
 # Traceback design study
 
-**How did you get there?** The question asks for a path through a graph and a reason for choosing it. In the opening illustration, the route lifts off a small instrument. Underneath it are the edge that can change, the solver that checks the answer and the board that retains the learner’s evidence.
+**How did you get there?** The question asks for a path through a graph and a reason for choosing it. The current landing page traces two routes across the same wireframe hill. Switch between Route A and Route B to see the difference. The black surface (#000000) keeps the orange route (#FF5000) and the dotted white alternative visible. The mesh resolves in strips, with a static version for reduced motion.
+
+![The final jet-black terrain](terrain.jpg)
+
+In the alternate illustration, the route lifts off a small instrument. Underneath it are the edge that can change, the solver that checks the answer and the board that retains the learner’s evidence.
 
 ![The route tracer, opened to show the edge, solver and record of the attempt](overview.png)
 
@@ -14,8 +18,8 @@ Open **Overview → Appearance** using the split circle in the header. Pick any 
 
 | Study | Illustration and palette | What to look for |
 | --- | --- | --- |
-| A | Route tracer · Vermilion | Fine brick-red lines separate cleanly on warm paper. The dark path stands out. This is the default. |
-| B | Terrain · After hours | A bright route crosses an amber wireframe. The dark background makes the hill’s shape easier to see. |
+| A | Route tracer · Vermilion | Fine brick-red lines separate cleanly on warm paper. The dark path stands out. |
+| B | Terrain · After hours | The original amber study led to the current jet-black and orange default. |
 | C | Route tracer · Carbon | Citron marks the dial and primary action. Fine details stay black. |
 | D | Terrain · Evergreen | Dark pine for the relief and a distinct orange signal for the route. |
 | E | Route tracer · Iris | Pale lines and a peach signal separate the circuit from the dark board. |

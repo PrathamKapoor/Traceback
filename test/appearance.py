@@ -20,6 +20,17 @@ def check(browser, width):
           return [delay, duration]
         }""")
     fits()
+    assert page.locator('html').get_attribute('data-theme')=='night'
+    assert page.locator('.terrain').is_visible()
+    assert page.locator('body').evaluate('el=>getComputedStyle(el).backgroundColor')=='rgb(0, 0, 0)'
+    assert page.locator('.launch .primary').evaluate('el=>getComputedStyle(el).backgroundColor')=='rgb(255, 80, 0)'
+    page.click('[data-trail="1"]')
+    assert page.locator('.model').get_attribute('data-path')=='1'
+    page.click('#theme')
+    page.click('[data-art=instrument]')
+    page.keyboard.press('Escape')
+    page.reload()
+    assert page.locator('.instrument').is_visible()
     assert animation('.lid') == [1500,1500]
     assert animation('.disk') == [2000,1800]
     assert animation('.captions') == [3000,1000]
